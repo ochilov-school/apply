@@ -186,12 +186,13 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--teal);bo
     var busy=false;
     async function go(){
       if(busy||!i.value)return;busy=true;bt.disabled=true;e.textContent="";
-      pw=i.value;
+      pw=i.value.trim();
+      if(/[^\x21-\x7E]/.test(pw)){e.textContent="Parolda faqat lotin harflari, raqamlar va belgilar bo‘lsin (kirill, ‘ ʻ yoki bo‘sh joy bo‘lmasin).";pw="";busy=false;bt.disabled=false;return}
       try{
         await load();sSet(pw);enter();
       }catch(x){
         pw="";i.value="";
-        e.textContent=x.code===401?"Parol noto‘g‘ri.":"Serverga ulanib bo‘lmadi. API_URL to‘g‘ri ekanini tekshiring.";
+        e.textContent=x.code===401?"Parol noto‘g‘ri.":"Serverga ulanib bo‘lmadi ("+(x&&x.message?x.message:"xato")+").";
         busy=false;bt.disabled=false;i.focus();
       }
     }

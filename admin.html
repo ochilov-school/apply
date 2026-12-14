@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Ochilov School — Admin panel</title>
+<meta name="claude:search" content="Ochilov School admin paneli. ro‘yxat, qidiruv, holat (yangi, bog‘lanildi, qabul, rad), izoh va CSV yuklab olish. Parol bilan himoyalangan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06495b">
+<meta name="color-scheme" content="light">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--teal:#0b6a78;--deep:#04202b;--gold:#d9ab32;--bg:#eef4f4;--card:#fff;--ink:#0e2430;--muted:#5d7882;--line:#d8e7e9;--err:#c81e1e;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Onest,system-ui,-apple-system,sans-serif}
+.top{background:linear-gradient(180deg,#06495b,#031a26);color:#fff;padding:max(16px,env(safe-area-inset-top,0px)) 16px 22px}
+.wrap{max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px/1 "Bricolage Grotesque",Onest,sans-serif}
+.dot{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f7e48f,#d9ab32 50%,#a97a14);color:var(--deep);display:grid;place-items:center;font-size:17px}
+.brand small{display:block;font:500 13px/1.2 Onest,sans-serif;color:#9fd3d6;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.stat{background:#ffffff14;border:1px solid #ffffff2a;border-radius:12px;padding:8px 4px;text-align:center}
+.stat b{display:block;font:800 20px/1.1 "Bricolage Grotesque",Onest,sans-serif}
+.stat span{font-size:11.5px;color:#bfe3e5}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::after{content:"＋";color:var(--teal);font-size:20px}
+details[open] summary::after{content:"－"}
+.hint{font-size:13.5px;color:var(--muted);margin:8px 0}
+textarea,input,select{box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:#f4faf9;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px #d9ab3266;background:#fff}
+.btn{font:600 15px Onest,sans-serif;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--teal);color:#fff}
+.btn.gold{background:linear-gradient(135deg,#f7e48f,#d9ab32 50%,#a97a14);color:var(--deep)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:#fff;color:var(--err);border:1.5px solid #f1c4c0}
+.btn:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bar{display:grid;grid-template-columns:1fr 140px;gap:8px;margin-bottom:12px}
+.toast{background:var(--deep);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14.5px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.app h3{margin:0;font:800 18px/1.2 "Bricolage Grotesque",Onest,sans-serif}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.time{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.phone{display:inline-block;margin:4px 0 8px;color:var(--teal);font-weight:600;text-decoration:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag{background:#eaf3f3;border-radius:99px;padding:3px 10px;font-size:13px}
+.app details{margin:6px 0 10px}
+.app details summary{font-weight:500;color:var(--teal);font-size:14.5px}
+.app details p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;background:#f4faf9;border-radius:12px;padding:10px 12px;font-size:15px}
+.ctl{display:grid;grid-template-columns:150px 1fr;gap:8px}
+.s-new{border-color:#0e7c86}.s-contacted{border-color:#d9ab32}.s-accepted{border-color:#1f8a4c}.s-rejected{border-color:#d92d20}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.gate{max-width:420px;margin:60px auto;text-align:center;padding:0 20px;color:var(--muted)}
+@media (max-width:420px){.stats{gap:5px}.bar{grid-template-columns:1fr}.ctl{grid-template-columns:1fr}}
+.login{max-width:380px;margin:48px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center}
+.login h2{margin:0 0 6px;font:800 22px/1.2 "Bricolage Grotesque",Onest,sans-serif}
+.login p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.login .btn{width:100%;margin-top:10px}
+.login .err{color:var(--err);font-size:14px;min-height:20px;margin-top:8px}
+.out{margin-left:auto;background:#ffffff1f;color:#fff;border:1px solid #ffffff3a;border-radius:10px;padding:7px 12px;font:600 13px Onest,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="dot">★</div><div>Ochilov School<small>Admin panel · arizalar</small></div><button type="button" class="out" id="out" hidden>Chiqish</button></div>
+  <div class="stats" id="stats" hidden></div>
+</div></header>
+<main id="app"></main>
+
+<script>
+(function(){
+  // Cloudflare Worker manzilingizni shu yerga qo‘ying (oxirida / bo‘lmasin):
+  var API_URL="";
+  var ST=[["new","Yangi"],["contacted","Bog‘lanildi"],["accepted","Qabul"],["rejected","Rad"]];
+  var apps=[], q="", fil="all", pw="", timer=null;
+  function $(id){return document.getElementById(id)}
+  function mk(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function two(n){return n<10?"0"+n:""+n}
+  function fmt(ms){var d=new Date(ms);return two(d.getDate())+"."+two(d.getMonth()+1)+"."+d.getFullYear()+" "+two(d.getHours())+":"+two(d.getMinutes())}
+  function toast(msg){var t=$("toast");if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},4500)}
+  function sGet(){try{return sessionStorage.getItem("och_pw")||""}catch(e){return ""}}
+  function sSet(v){try{if(v)sessionStorage.setItem("och_pw",v);else sessionStorage.removeItem("och_pw")}catch(e){}}
+
+  async function api(path,method,body){
+    var r=await fetch(API_URL+path,{method:method,headers:{"Authorization":"Bearer "+pw,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+    if(r.status===401){var e=new Error("401");e.code=401;throw e}
+    if(!r.ok)throw new Error("http "+r.status);
+    return r.json();
+  }
+
+  function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+  function exportCsv(){
+    var head=["Sana","Ism","Telefon","Yosh","Viloyat","Nemis tili","Ingliz tili","Holat","Motivatsion xat","Izoh"];
+    var rows=apps.map(function(a){var s=ST.filter(function(x){return x[0]===a.status})[0];
+      return [fmt(a.createdAt),a.name,a.phone,a.age,a.region,a.german,a.english,s?s[1]:a.status,a.letter,a.note]});
+    var csv="\ufeff"+[head].concat(rows).map(function(r){return r.map(csvCell).join(",")}).join("\r\n");
+    var url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    var a=document.createElement("a");a.href=url;a.download="ochilov-arizalar.csv";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  }
+
+  function visible(){
+    var s=q.trim().toLowerCase();
+    return apps.filter(function(a){
+      if(fil!=="all"&&a.status!==fil)return false;
+      if(!s)return true;
+      return [a.name,a.phone,a.region,a.letter,a.german,a.english,a.note].join(" ").toLowerCase().indexOf(s)>-1;
+    });
+  }
+
+  function stats(){
+    var c={all:apps.length,new:0,contacted:0,accepted:0,rejected:0};
+    apps.forEach(function(a){if(c[a.status]!=null)c[a.status]++});
+    var el=$("stats");el.textContent="";
+    [["Jami",c.all],["Yangi",c.new],["Bog‘lan.",c.contacted],["Qabul",c.accepted],["Rad",c.rejected]].forEach(function(x){
+      var d=mk("div","stat");d.appendChild(mk("b","",x[1]));d.appendChild(mk("span","",x[0]));el.appendChild(d)});
+    el.hidden=false;
+  }
+
+  function card(a){
+    var c=mk("div","app");
+    var h=mk("div","head");h.appendChild(mk("h3","",a.name));h.appendChild(mk("div","time",fmt(a.createdAt)));c.appendChild(h);
+    var p=mk("a","phone",a.phone);p.href="tel:"+(a.phone||"").replace(/[^\d+]/g,"");c.appendChild(p);
+    var tg=mk("div","tags");
+    [a.age&&("Yosh: "+a.age),a.region,a.german&&("Nemis: "+a.german),a.english&&("Ingliz: "+a.english)].forEach(function(t){if(t)tg.appendChild(mk("span","tag",t))});
+    c.appendChild(tg);
+    if(a.letter){var d=mk("details");d.appendChild(mk("summary","","Motivatsion xat"));d.appendChild(mk("p","",a.letter));c.appendChild(d)}
+    var ctl=mk("div","ctl");
+    var sel=mk("select","s-"+a.status);
+    ST.forEach(function(s){var o=mk("option","",s[1]);o.value=s[0];if(s[0]===a.status)o.selected=true;sel.appendChild(o)});
+    sel.setAttribute("aria-label","Holat");
+    sel.addEventListener("change",function(){a.status=sel.value;sel.className="s-"+a.status;stats();api("/admin/update","POST",{id:a.id,status:sel.value}).catch(function(){toast("Holatni saqlab bo‘lmadi.")})});
+    var note=mk("input");note.type="text";note.placeholder="Izoh (masalan: 15-dekabr qo‘ng‘iroq qilindi)";note.value=a.note||"";note.setAttribute("aria-label","Izoh");
+    note.addEventListener("change",function(){a.note=note.value.trim();api("/admin/update","POST",{id:a.id,note:a.note}).catch(function(){toast("Izohni saqlab bo‘lmadi.")})});
+    ctl.appendChild(sel);ctl.appendChild(note);c.appendChild(ctl);
+    var row=mk("div","row");
+    var del=mk("button","btn danger","O‘chirish");del.type="button";
+    del.addEventListener("click",function(){
+      if(!del.dataset.sure){del.dataset.sure="1";del.textContent="Ishonchingiz komilmi? Yana bosing";setTimeout(function(){del.dataset.sure="";del.textContent="O‘chirish"},3500);return}
+      api("/admin/delete","POST",{id:a.id}).then(function(){apps=apps.filter(function(x){return x.id!==a.id});render()}).catch(function(){toast("O‘chirib bo‘lmadi.")});
+    });
+    row.appendChild(del);c.appendChild(row);
+    return c;
+  }
+
+  function render(){
+    stats();
+    var box=$("list");if(!box)return;box.textContent="";
+    var v=visible();
+    if(!v.length){box.appendChild(mk("div","empty",apps.length?"Hech narsa topilmadi.":"Hozircha ariza yo‘q."));return}
+    v.forEach(function(a){box.appendChild(card(a))});
+  }
+
+  function build(){
+    var m=$("app");m.textContent="";
+    var t=mk("div","toast");t.id="toast";t.hidden=true;m.appendChild(t);
+    var bar=mk("div","bar");
+    var s=mk("input");s.type="text";s.placeholder="Qidirish: ism, telefon, viloyat…";s.setAttribute("aria-label","Qidirish");s.addEventListener("input",function(){q=s.value;render()});
+    var f=mk("select");f.setAttribute("aria-label","Holat bo‘yicha");var o0=mk("option","","Barchasi");o0.value="all";f.appendChild(o0);
+    ST.forEach(function(x){var o=mk("option","",x[1]);o.value=x[0];f.appendChild(o)});
+    f.addEventListener("change",function(){fil=f.value;render()});
+    bar.appendChild(s);bar.appendChild(f);m.appendChild(bar);
+    var r=mk("div","row");r.style.marginTop="0";r.style.marginBottom="12px";
+    var rb=mk("button","btn ghost","Yangilash");rb.type="button";rb.addEventListener("click",load);
+    var eb=mk("button","btn ghost","CSV yuklab olish");eb.type="button";eb.addEventListener("click",exportCsv);
+    r.appendChild(rb);r.appendChild(eb);m.appendChild(r);
+    var l=mk("div");l.id="list";m.appendChild(l);
+  }
+
+  async function load(){
+    var d=await api("/admin/list","GET");
+    apps=d.items||[];render();
+  }
+
+  function showLogin(msg){
+    clearInterval(timer);
+    $("stats").hidden=true;$("out").hidden=true;
+    var m=$("app");m.textContent="";
+    var b=mk("div","login");
+    b.appendChild(mk("h2","","Admin panelga kirish"));
+    b.appendChild(mk("p","","Parolni kiriting."));
+    var i=mk("input");i.type="password";i.placeholder="Parol";i.autocomplete="current-password";i.setAttribute("aria-label","Parol");
+    var e=mk("div","err");e.setAttribute("role","alert");if(msg)e.textContent=msg;
+    var bt=mk("button","btn gold","Kirish");bt.type="button";
+    var busy=false;
+    async function go(){
+      if(busy||!i.value)return;busy=true;bt.disabled=true;e.textContent="";
+      pw=i.value;
+      try{
+        await load();sSet(pw);enter();
+      }catch(x){
+        pw="";i.value="";
+        e.textContent=x.code===401?"Parol noto‘g‘ri.":"Serverga ulanib bo‘lmadi. API_URL to‘g‘ri ekanini tekshiring.";
+        busy=false;bt.disabled=false;i.focus();
+      }
+    }
+    bt.addEventListener("click",go);
+    i.addEventListener("keydown",function(ev){if(ev.key==="Enter")go()});
+    b.appendChild(i);b.appendChild(bt);b.appendChild(e);m.appendChild(b);
+  }
+
+  function enter(){
+    $("out").hidden=false;
+    build();render();
+    clearInterval(timer);
+    timer=setInterval(function(){load().catch(function(e){if(e.code===401){sSet("");showLogin("Parol o‘zgargan. Qayta kiring.")}})},30000);
+  }
+
+  $("out").addEventListener("click",function(){sSet("");pw="";apps=[];showLogin()});
+  if(!API_URL){showLogin("API_URL hali kiritilmagan.");return}
+  pw=sGet();
+  if(pw){load().then(enter).catch(function(){pw="";sSet("");showLogin()})}else{showLogin()}
+})();
+</script>
+</body>
+</html>

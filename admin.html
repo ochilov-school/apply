@@ -102,8 +102,8 @@ textarea,input,select{padding:8px 10px;border-radius:10px}
   function two(n){return n<10?"0"+n:""+n}
   function fmt(ms){var d=new Date(ms);return two(d.getDate())+"."+two(d.getMonth()+1)+"."+d.getFullYear()+" "+two(d.getHours())+":"+two(d.getMinutes())}
   function toast(msg){var t=$("toast");if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},4500)}
-  function sGet(){try{return sessionStorage.getItem("och_pw")||""}catch(e){return ""}}
-  function sSet(v){try{if(v)sessionStorage.setItem("och_pw",v);else sessionStorage.removeItem("och_pw")}catch(e){}}
+  function sGet(){try{return localStorage.getItem("och_pw")||sessionStorage.getItem("och_pw")||""}catch(e){return ""}}
+  function sSet(v,keep){try{localStorage.removeItem("och_pw");sessionStorage.removeItem("och_pw");if(v)(keep===false?sessionStorage:localStorage).setItem("och_pw",v)}catch(e){}}
 
   async function api(path,method,body){
     var r=await fetch(API_URL+path,{method:method,headers:{"Authorization":"Bearer "+pw,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
@@ -205,6 +205,9 @@ textarea,input,select{padding:8px 10px;border-radius:10px}
     b.appendChild(mk("p","","Parolni kiriting."));
     var i=mk("input");i.type="password";i.placeholder="Parol";i.autocomplete="current-password";i.setAttribute("aria-label","Parol");
     var e=mk("div","err");e.setAttribute("role","alert");if(msg)e.textContent=msg;
+    var lb=mk("label");lb.style.cssText="display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px;font-size:14px;color:var(--muted)";
+    var chk=mk("input");chk.type="checkbox";chk.checked=true;chk.style.cssText="width:auto;padding:0;margin:0";
+    lb.appendChild(chk);lb.appendChild(document.createTextNode("Bu qurilmada eslab qol"));
     var bt=mk("button","btn gold","Kirish");bt.type="button";
     var busy=false;
     async function go(){
@@ -212,7 +215,7 @@ textarea,input,select{padding:8px 10px;border-radius:10px}
       pw=i.value.trim();
       if(/[^\x21-\x7E]/.test(pw)){e.textContent="Parolda faqat lotin harflari, raqamlar va belgilar bo‘lsin (kirill, ‘ ʻ yoki bo‘sh joy bo‘lmasin).";pw="";busy=false;bt.disabled=false;return}
       try{
-        await load();sSet(pw);enter();
+        await load();sSet(pw,chk.checked);enter();
       }catch(x){
         pw="";i.value="";
         e.textContent=x.code===401?"Parol noto‘g‘ri.":"Serverga ulanib bo‘lmadi ("+(x&&x.message?x.message:"xato")+").";
@@ -221,7 +224,7 @@ textarea,input,select{padding:8px 10px;border-radius:10px}
     }
     bt.addEventListener("click",go);
     i.addEventListener("keydown",function(ev){if(ev.key==="Enter")go()});
-    b.appendChild(i);b.appendChild(bt);b.appendChild(e);m.appendChild(b);
+    b.appendChild(i);b.appendChild(lb);b.appendChild(bt);b.appendChild(e);m.appendChild(b);
   }
 
   function enter(){
